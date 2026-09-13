@@ -12,7 +12,7 @@ import {
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react"; // Changed from useCallback
+import { useEffect } from "react";
 import { View } from "react-native";
 import "react-native-reanimated";
 import "../style/global.css";
@@ -47,7 +47,7 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
     </ThemeProvider>
   );
 }
