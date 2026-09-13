@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "medintel",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
@@ -28,7 +27,11 @@
             "backgroundColor": "#55CC4B"
           }
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser",
+      "expo-image",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
