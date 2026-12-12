@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { DateField } from "@/components/ui/date-field";
 import { OptionPicker } from "@/components/ui/option-picker";
 import { Screen } from "@/components/ui/screen";
 import { TextField } from "@/components/ui/text-field";
@@ -17,6 +18,7 @@ export default function EditProfile() {
   const router = useRouter();
   const [v, setV] = useState({
     username: user?.username ?? "",
+    dateOfBirth: user?.dateOfBirth?.slice(0, 10) ?? "",
     gender: user?.gender ?? "",
     bloodGroup: user?.bloodGroup ?? "",
     genotype: user?.genotype ?? "",
@@ -61,6 +63,7 @@ export default function EditProfile() {
   return (
     <Screen padTop={false}>
       <TextField label="Username" value={v.username} onChangeText={set("username")} error={error} />
+      <DateField label="Date of Birth" value={v.dateOfBirth} onChange={set("dateOfBirth")} />
       <OptionPicker label="Gender" options={genderOptions} value={v.gender} onChange={set("gender")} />
       <OptionPicker label="Blood Group" options={bloodGroupOptions} value={v.bloodGroup} onChange={set("bloodGroup")} />
       <OptionPicker label="Genotype" options={genotypeOptions} value={v.genotype} onChange={set("genotype")} />

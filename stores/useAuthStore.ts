@@ -23,6 +23,7 @@ const KEY = "medintel_session";
 interface AuthState {
   user: User | null;
   exp?: number;
+  token?: string;
   hydrated: boolean;
   sessionExpired: boolean;
   checkExpiry: () => Promise<void>;
@@ -34,8 +35,8 @@ interface AuthState {
 
 type JwtPayload = Omit<User, "registrationDate"> & { exp?: number };
 
-const persist = (user: User, exp?: number) =>
-  SecureStore.setItemAsync(KEY, JSON.stringify({ user, exp }));
+const persist = (user: User, exp?: number, token?: string) =>
+  SecureStore.setItemAsync(KEY, JSON.stringify({ user, exp, token }));
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -46,7 +47,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { user, exp } = get();
     if (user && exp && exp * 1000 <= Date.now()) {
       await SecureStore.deleteItemAsync(KEY);
-      set({ user: null, exp: undefined, sessionExpired: true });
+      set({ user: null, exp: undefined, token: undefined, sessionExpired: true });
     }
   },
 
@@ -54,12 +55,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const raw = await SecureStore.getItemAsync(KEY);
       if (raw) {
-        const { user, exp } = JSON.parse(raw);
-        if (!exp || exp * 1000 > Date.now()) {
-          set({ user, exp });
+        const { user, exp, token } = JSON.parse(raw);
+        // sessions saved before tokens were stored have none: require sign-in
+        if (token && (!exp || exp * 1000 > Date.now())) {
+          set({ user, exp, token });
         } else {
           await SecureStore.deleteItemAsync(KEY);
-          set({ sessionExpired: true });
+          if (token) set({ sessionExpired: true });
         }
       }
     } catch {
@@ -72,22 +74,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signIn: async (token, registrationDate) => {
     const { exp, ...claims } = jwtDecode<JwtPayload>(token);
     const user: User = { ...claims, registrationDate };
-    await persist(user, exp);
-    set({ user, exp, sessionExpired: false });
+    await persist(user, exp, token);
+    set({ user, exp, token, sessionExpired: false });
   },
 
   updateUser: async (patch) => {
     const current = get().user;
     if (!current) return;
     const user = { ...current, ...patch };
-    const raw = await SecureStore.getItemAsync(KEY);
-    const exp = raw ? JSON.parse(raw).exp : undefined;
-    await persist(user, exp);
+    await persist(user, get().exp, get().token);
     set({ user });
   },
 
   signOut: async () => {
     await SecureStore.deleteItemAsync(KEY);
-    set({ user: null, exp: undefined });
+    set({ user: null, exp: undefined, token: undefined });
   },
 }));

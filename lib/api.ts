@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/stores/useAuthStore";
 import { BACKEND_URL } from "./constants";
 
 export class ApiError extends Error {
@@ -17,7 +18,12 @@ async function request<T>(
   try {
     res = await fetch(`${BACKEND_URL}${path}${qs}`, {
       method: options.method ?? "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(useAuthStore.getState().token
+          ? { Authorization: `Bearer ${useAuthStore.getState().token}` }
+          : {}),
+      },
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
@@ -25,6 +31,11 @@ async function request<T>(
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    // Server rejected our token (expired/invalid): end the session
+    if (res.status === 401 && data.code === "UNAUTHENTICATED") {
+      useAuthStore.setState({ sessionExpired: true });
+      void useAuthStore.getState().signOut();
+    }
     throw new ApiError(
       data.message || data.error || "Something went wrong",
       res.status,
@@ -83,7 +94,7 @@ export const api = {
   forgotPassword: (email: string) =>
     request<{ message: string }>("/api/auth/forgot-password", {
       method: "POST",
-      body: { email: email.trim() },
+      body: { email: email.trim(), source: "mobile" },
     }),
   resetPassword: (email: string, token: string, password: string) =>
     request<{ message: string }>("/api/auth/reset-password", {
