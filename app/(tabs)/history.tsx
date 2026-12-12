@@ -6,21 +6,22 @@ import { useCallback, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 
 export default function HistoryScreen() {
-  const user = useAuthStore((s) => s.user)!;
+  const userId = useAuthStore((s) => s.user?.userId);
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [error, setError] = useState("");
 
   useFocusEffect(
     useCallback(() => {
+      if (!userId) return;
       let active = true;
       api
-        .history(user.userId)
+        .history(userId)
         .then((r) => active && setItems(r.history))
         .catch((e) => active && setError(e.message));
       return () => {
         active = false;
       };
-    }, [user.userId]),
+    }, [userId]),
   );
 
   return (

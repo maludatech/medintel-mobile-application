@@ -8,7 +8,8 @@ import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 
 export default function Dashboard() {
-  const user = useAuthStore((s) => s.user)!;
+  const user = useAuthStore((s) => s.user);
+  const userId = user?.userId;
   const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState("");
@@ -17,23 +18,24 @@ export default function Dashboard() {
 
   useFocusEffect(
     useCallback(() => {
+      if (!userId) return;
       let active = true;
       setError("");
       api
-        .dashboard(user.userId)
+        .dashboard(userId)
         .then((d) => active && setData(d))
         .catch((e) => active && setError(e.message))
         .finally(() => active && setLoading(false));
       return () => {
         active = false;
       };
-    }, [user.userId]),
+    }, [userId]),
   );
 
   return (
     <Screen>
       <Text className="text-2xl font-bold text-black dark:text-white">
-        Hello, {user.name.split(" ")[0]} 👋
+        Hello, {user?.name.split(" ")[0]} 👋
       </Text>
       {loading ? <ActivityIndicator color="#22c55e" /> : null}
       {error ? <Text className="text-red-500">{error}</Text> : null}

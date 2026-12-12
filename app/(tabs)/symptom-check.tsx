@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export default function SymptomCheck() {
-  const user = useAuthStore((s) => s.user)!;
+  const userId = useAuthStore((s) => s.user?.userId);
   const [selected, setSelected] = useState<string[]>([]);
   const [duration, setDuration] = useState("");
   const [severity, setSeverity] = useState("");
@@ -20,11 +20,12 @@ export default function SymptomCheck() {
     setSelected((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
   const analyze = async () => {
+    if (!userId) return;
     setLoading(true);
     setError("");
     try {
       const { conditions } = await api.analyze({
-        userId: user.userId,
+        userId: userId ?? "",
         symptoms: selected,
         duration,
         severity,

@@ -1,9 +1,13 @@
 import { Tabs } from "expo-router";
 import { useColorScheme } from "react-native";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { Activity, History, LayoutDashboard, User } from "lucide-react-native";
 
 export default function TabsLayout() {
   const dark = useColorScheme() === "dark";
+  const user = useAuthStore((s) => s.user);
+  // Signed out: unmount tabs before children read a null user
+  if (!user) return null;
   return (
     <Tabs
       screenOptions={{
