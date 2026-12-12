@@ -85,6 +85,11 @@ export const api = {
       method: "POST",
       body: { email: email.trim() },
     }),
+  resetPassword: (email: string, token: string, password: string) =>
+    request<{ message: string }>("/api/auth/reset-password", {
+      method: "POST",
+      body: { email, token, password },
+    }),
   dashboard: (userId: string) =>
     request<DashboardData>("/api/user/dashboard", { query: { userId } }),
   history: (userId: string) =>

@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { ThemePreference, useThemeStore } from "@/stores/useThemeStore";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 
 const Row = ({ k, v }: { k: string; v?: string }) => (
   <View className="flex-row justify-between">
@@ -24,6 +24,16 @@ export default function Profile() {
   const [password, setPassword] = useState("");
   const [deleting, setDeleting] = useState(false);
   if (!user) return null;
+
+  const confirmDelete = () =>
+    Alert.alert(
+      "Delete account?",
+      "This permanently deletes your account and cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: deleteAccount },
+      ],
+    );
 
   const deleteAccount = async () => {
     setDeleting(true);
@@ -70,12 +80,20 @@ export default function Profile() {
         <Card>
           <Text className="text-red-500 font-bold">Delete account permanently</Text>
           <TextField label="Confirm password" value={password} onChangeText={setPassword} secureTextEntry />
-          <Button title="Delete my account" variant="danger" onPress={deleteAccount} loading={deleting} disabled={!password} />
+          <Button title="Delete my account" variant="danger" onPress={confirmDelete} loading={deleting} disabled={!password} />
           <Button title="Cancel" variant="outline" onPress={() => setConfirming(false)} />
         </Card>
       ) : (
         <Button title="Delete account" variant="danger" onPress={() => setConfirming(true)} />
       )}
+      <View className="flex-row justify-center gap-6 pt-2">
+        <Pressable onPress={() => router.push("/terms-of-service")}>
+          <Text className="text-green-600 font-bold">Terms of Service</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push("/privacy-policy")}>
+          <Text className="text-green-600 font-bold">Privacy Policy</Text>
+        </Pressable>
+      </View>
     </Screen>
   );
 }

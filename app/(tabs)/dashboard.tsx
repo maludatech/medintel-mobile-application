@@ -6,7 +6,7 @@ import { api, DashboardData } from "@/lib/api";
 import { healthTips } from "@/lib/constants";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
 export default function Dashboard() {
@@ -16,26 +16,36 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const tip = useMemo(() => healthTips[Math.floor(Math.random() * healthTips.length)], []);
+  const [refreshing, setRefreshing] = useState(false);
+  // Pick one tip per day (stable across renders, no impure call)
+  const tip = healthTips[new Date().getDate() % healthTips.length];
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    try {
+      setData(await api.dashboard(userId));
+      setError("");
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {
-      if (!userId) return;
-      let active = true;
-      setError("");
-      api
-        .dashboard(userId)
-        .then((d) => active && setData(d))
-        .catch((e) => active && setError(e.message))
-        .finally(() => active && setLoading(false));
-      return () => {
-        active = false;
-      };
-    }, [userId]),
+      load();
+    }, [load]),
   );
 
+  const refresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
   return (
-    <Screen>
+    <Screen onRefresh={refresh} refreshing={refreshing}>
       <View className="flex-row items-center justify-between">
         <Text className="text-2xl font-bold text-black dark:text-white">
           Hello, {user?.name.split(" ")[0]} 👋

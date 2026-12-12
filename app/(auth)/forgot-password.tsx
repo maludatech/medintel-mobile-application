@@ -33,7 +33,7 @@ export default function ForgotPassword() {
     <Screen>
       <Text className="text-2xl font-bold text-black dark:text-white">Forgot password</Text>
       <Text className="text-black dark:text-white">
-        Enter your email and we'll send you a link to reset your password.
+        Enter your email and we&apos;ll send you a link to reset your password.
       </Text>
       <TextField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" error={error} />
       {message ? <Text className="text-green-600">{message}</Text> : null}

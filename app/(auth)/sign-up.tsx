@@ -67,6 +67,11 @@ export default function SignUp() {
       <OptionPicker label="Genotype" options={genotypeOptions} value={v.genotype} onChange={set("genotype")} error={errors.genotype} />
       <TextField label="Password" value={v.password} onChangeText={set("password")} secureTextEntry error={errors.password} />
       <TextField label="Confirm Password" value={v.confirmPassword} onChangeText={set("confirmPassword")} secureTextEntry error={errors.confirmPassword} />
+      <Text className="text-xs text-gray-500">
+        By signing up you agree to our{" "}
+        <Link href="/terms-of-service" className="font-bold text-green-600">Terms of Service</Link> and{" "}
+        <Link href="/privacy-policy" className="font-bold text-green-600">Privacy Policy</Link>.
+      </Text>
       <Button title="Sign Up" onPress={submit} loading={loading} />
       <Text className="text-center text-black dark:text-white">
         Already have an account? <Link href="/sign-in" className="text-green-600 font-bold">Sign in</Link>

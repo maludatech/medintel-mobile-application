@@ -22,7 +22,10 @@ const KEY = "medintel_session";
 
 interface AuthState {
   user: User | null;
+  exp?: number;
   hydrated: boolean;
+  sessionExpired: boolean;
+  checkExpiry: () => Promise<void>;
   hydrate: () => Promise<void>;
   signIn: (token: string, registrationDate: string) => Promise<void>;
   updateUser: (patch: Partial<User>) => Promise<void>;
@@ -37,6 +40,15 @@ const persist = (user: User, exp?: number) =>
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   hydrated: false,
+  sessionExpired: false,
+
+  checkExpiry: async () => {
+    const { user, exp } = get();
+    if (user && exp && exp * 1000 <= Date.now()) {
+      await SecureStore.deleteItemAsync(KEY);
+      set({ user: null, exp: undefined, sessionExpired: true });
+    }
+  },
 
   hydrate: async () => {
     try {
@@ -44,9 +56,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (raw) {
         const { user, exp } = JSON.parse(raw);
         if (!exp || exp * 1000 > Date.now()) {
-          set({ user });
+          set({ user, exp });
         } else {
           await SecureStore.deleteItemAsync(KEY);
+          set({ sessionExpired: true });
         }
       }
     } catch {
@@ -60,7 +73,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { exp, ...claims } = jwtDecode<JwtPayload>(token);
     const user: User = { ...claims, registrationDate };
     await persist(user, exp);
-    set({ user });
+    set({ user, exp, sessionExpired: false });
   },
 
   updateUser: async (patch) => {
@@ -75,6 +88,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     await SecureStore.deleteItemAsync(KEY);
-    set({ user: null });
+    set({ user: null, exp: undefined });
   },
 }));

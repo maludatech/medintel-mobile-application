@@ -12,6 +12,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignIn() {
   const signIn = useAuthStore((s) => s.signIn);
+  const sessionExpired = useAuthStore((s) => s.sessionExpired);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -43,6 +44,11 @@ export default function SignIn() {
         <Text className="text-3xl font-bold text-green-500">{APP_NAME}</Text>
         <Text className="text-black dark:text-white">Welcome back. Sign in to continue.</Text>
       </View>
+      {sessionExpired ? (
+        <Text className="rounded-xl bg-yellow-100 p-3 text-yellow-800">
+          Your session has expired. Please sign in again.
+        </Text>
+      ) : null}
       <TextField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" error={errors.email} />
       <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry error={errors.password} />
       {serverError ? <Text className="text-red-500">{serverError}</Text> : null}

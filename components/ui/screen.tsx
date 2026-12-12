@@ -1,8 +1,18 @@
 import { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export function Screen({ children, padTop = true }: { children: ReactNode; padTop?: boolean }) {
+export function Screen({
+  children,
+  padTop = true,
+  onRefresh,
+  refreshing = false,
+}: {
+  children: ReactNode;
+  padTop?: boolean;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -11,6 +21,11 @@ export function Screen({ children, padTop = true }: { children: ReactNode; padTo
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22c55e" colors={["#22c55e"]} />
+          ) : undefined
+        }
         contentContainerStyle={{
           padding: 20,
           paddingTop: padTop ? insets.top + 16 : 20,
