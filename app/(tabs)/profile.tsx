@@ -2,7 +2,9 @@ import { Button } from "@/components/ui/button";
 import { Card, Screen } from "@/components/ui/screen";
 import { TextField } from "@/components/ui/text-field";
 import { api } from "@/lib/api";
+import { OptionPicker } from "@/components/ui/option-picker";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ThemePreference, useThemeStore } from "@/stores/useThemeStore";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Text, View } from "react-native";
@@ -17,6 +19,7 @@ const Row = ({ k, v }: { k: string; v?: string }) => (
 export default function Profile() {
   const { user, signOut } = useAuthStore();
   const router = useRouter();
+  const { preference, setPreference } = useThemeStore();
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -48,6 +51,18 @@ export default function Profile() {
         <Row k="Exercise" v={user.exerciseLevel} />
         <Row k="Diet" v={user.dietType} />
         <Row k="Member since" v={user.registrationDate?.slice(0, 10)} />
+      </Card>
+      <Card>
+        <OptionPicker
+          label="Appearance"
+          options={[
+            { value: "system", label: "System" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+          value={preference}
+          onChange={(v) => setPreference(v as ThemePreference)}
+        />
       </Card>
       <Button title="Edit profile" onPress={() => router.push("/edit-profile")} />
       <Button title="Sign out" variant="outline" onPress={signOut} />

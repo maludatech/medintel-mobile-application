@@ -1,11 +1,13 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Card, RiskBadge, Screen } from "@/components/ui/screen";
+import { DashboardSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { api, DashboardData } from "@/lib/api";
 import { healthTips } from "@/lib/constants";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 export default function Dashboard() {
   const user = useAuthStore((s) => s.user);
@@ -34,10 +36,13 @@ export default function Dashboard() {
 
   return (
     <Screen>
-      <Text className="text-2xl font-bold text-black dark:text-white">
-        Hello, {user?.name.split(" ")[0]} 👋
-      </Text>
-      {loading ? <ActivityIndicator color="#22c55e" /> : null}
+      <View className="flex-row items-center justify-between">
+        <Text className="text-2xl font-bold text-black dark:text-white">
+          Hello, {user?.name.split(" ")[0]} 👋
+        </Text>
+        <ThemeToggle />
+      </View>
+      {loading ? <DashboardSkeleton /> : null}
       {error ? <Text className="text-red-500">{error}</Text> : null}
 
       {data ? (

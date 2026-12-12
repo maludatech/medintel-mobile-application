@@ -10,6 +10,7 @@ import { useColorScheme } from "react-native";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import { SplashView } from "@/components/splash-view";
+import { useThemeStore } from "@/stores/useThemeStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import "../style/global.css";
 
@@ -27,9 +28,12 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
 
+  const { ready: themeReady, hydrate: hydrateTheme } = useThemeStore();
+
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    hydrateTheme();
+  }, [hydrate, hydrateTheme]);
 
   // Auth gate: signed-out users only see welcome + auth screens
   useEffect(() => {
@@ -45,7 +49,7 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
   }, []);
 
-  if ((!fontsLoaded && !fontError) || !hydrated) {
+  if ((!fontsLoaded && !fontError) || !hydrated || !themeReady) {
     // Branded splash while fonts/session load (native splash hides once ready)
     return <SplashView />;
   }

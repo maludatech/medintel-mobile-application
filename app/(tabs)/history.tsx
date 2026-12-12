@@ -1,3 +1,4 @@
+import { HistorySkeleton } from "@/components/ui/skeleton";
 import { Card, RiskBadge, Screen } from "@/components/ui/screen";
 import { api, HistoryItem } from "@/lib/api";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -42,7 +43,7 @@ export default function HistoryScreen() {
   return (
     <Screen>
       <Text className="text-2xl font-bold text-black dark:text-white">History</Text>
-      {!items && !error ? <ActivityIndicator color="#22c55e" /> : null}
+      {!items && !error ? <HistorySkeleton /> : null}
       {error ? <Text className="text-red-500">{error}</Text> : null}
       {items?.length === 0 ? <Text className="text-gray-500">No checks yet.</Text> : null}
       {items?.map((h) => (

@@ -1,3 +1,4 @@
+import { AnalyzingSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { OptionPicker } from "@/components/ui/option-picker";
 import { Card, RiskBadge, Screen } from "@/components/ui/screen";
@@ -65,6 +66,15 @@ export default function SymptomCheck() {
     setDuration("");
     setSeverity("");
   };
+
+  if (loading) {
+    return (
+      <Screen>
+        <Text className="text-black dark:text-white">Analyzing your symptoms with MedIntel AI…</Text>
+        <AnalyzingSkeleton />
+      </Screen>
+    );
+  }
 
   if (results) {
     return (
