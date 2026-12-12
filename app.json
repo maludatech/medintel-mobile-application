@@ -8,7 +8,11 @@
     "scheme": "medintel",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png"
+      }
     },
     "web": {
       "output": "static",
@@ -41,7 +45,12 @@
       "reactCompiler": true
     },
     "android": {
-      "package": "com.anonymous.MedIntel"
+      "package": "com.anonymous.MedIntel",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "monochromeImage": "./assets/images/adaptive-monochrome.png",
+        "backgroundColor": "#55CC4B"
+      }
     },
     "extra": {
       "router": {},
