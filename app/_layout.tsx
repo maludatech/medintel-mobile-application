@@ -1,53 +1,77 @@
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import {
   Rubik_400Regular,
   Rubik_700Bold,
   useFonts,
 } from "@expo-google-fonts/rubik";
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "@react-navigation/native";
-import { Stack } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { useColorScheme } from "react-native";
 import { useEffect } from "react";
-import { View } from "react-native";
 import "react-native-reanimated";
+import { SplashView } from "@/components/splash-view";
+import { useAuthStore } from "@/stores/useAuthStore";
 import "../style/global.css";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [fontsLoaded, fontError] = useFonts({
     // Use fontsLoaded and fontError to handle both success and error cases
     Rubik: Rubik_400Regular,
     Rubik_700Bold,
   });
 
-  useEffect(() => {
-    async function hideSplashScreen() {
-      if (fontsLoaded || fontError) {
-        // Hide splash screen when fonts are loaded or if there's an error
-        await SplashScreen.hideAsync();
-      }
-    }
-    hideSplashScreen();
-  }, [fontsLoaded, fontError]);
+  const dark = useColorScheme() === "dark";
+  const { user, hydrated, hydrate } = useAuthStore();
+  const segments = useSegments();
+  const router = useRouter();
 
-  if (!fontsLoaded && !fontError) {
-    // Only render the View while fonts are loading and no error
-    return <View style={{ flex: 1 }} />;
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  // Auth gate: signed-out users only see welcome + auth screens
+  useEffect(() => {
+    if (!hydrated) return;
+    const top = segments[0] as string | undefined;
+    const inPublic = !top || top === "(auth)";
+    if (!user && !inPublic) router.replace("/");
+    else if (user && inPublic) router.replace("/dashboard");
+  }, [user, hydrated, segments, router]);
+
+  // Hand off from the native splash to the in-app SplashView right away
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+
+  if ((!fontsLoaded && !fontError) || !hydrated) {
+    // Branded splash while fonts/session load (native splash hides once ready)
+    return <SplashView />;
   }
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack>
+    <>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: dark ? "#0A1809" : "#ffffff" },
+          headerTintColor: dark ? "#ffffff" : "#000000",
+          contentStyle: { backgroundColor: dark ? "#0d200c" : "#F8F8F8" },
+        }}
+      >
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="edit-profile"
+          options={{
+            title: "Edit Profile",
+            headerBackButtonDisplayMode: "minimal",
+            headerShadowVisible: false,
+          }}
+        />
       </Stack>
-      <StatusBar style="dark" />
-    </ThemeProvider>
+      <StatusBar style={dark ? "light" : "dark"} />
+    </>
   );
 }
