@@ -4,11 +4,14 @@ import { Card, RiskBadge, Screen } from "@/components/ui/screen";
 import { api, Condition } from "@/lib/api";
 import { SYMPTOM_LIST, durationOptions, severityOptions } from "@/lib/constants";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { shareSymptomReport } from "@/lib/report";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 
 export default function SymptomCheck() {
   const userId = useAuthStore((s) => s.user?.userId);
+  const name = useAuthStore((s) => s.user?.name);
+  const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [duration, setDuration] = useState("");
   const [severity, setSeverity] = useState("");
@@ -38,6 +41,24 @@ export default function SymptomCheck() {
     }
   };
 
+  const exportReport = async () => {
+    if (!results) return;
+    setExporting(true);
+    try {
+      await shareSymptomReport({
+        patient: name ?? "Anonymous",
+        duration,
+        severity,
+        symptoms: selected,
+        results,
+      });
+    } catch (e: any) {
+      Alert.alert("Could not create report", e.message);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const reset = () => {
     setResults(null);
     setSelected([]);
@@ -60,7 +81,8 @@ export default function SymptomCheck() {
         <Text className="text-xs text-gray-500">
           This is AI-generated and not a medical diagnosis. Always consult a qualified healthcare professional.
         </Text>
-        <Button title="New check" onPress={reset} />
+        <Button title="Download report (PDF)" onPress={exportReport} loading={exporting} />
+        <Button title="New check" variant="outline" onPress={reset} />
       </Screen>
     );
   }
